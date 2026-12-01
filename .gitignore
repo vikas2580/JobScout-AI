@@ -1,0 +1,51 @@
+
+# Python
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+dist/
+build/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# IDE
+.vscode/
+.idea/
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Logs
+*.log
+
+# Database
+*.sqlite3
+*.db
+
+# Uploaded resumes and personal data
+storage/*
+!storage/.gitkeep
+
+# ML models and embeddings
+*.pkl
+*.joblib
+*.onnx
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Frontend
+node_modules/
+.next/
+out/
