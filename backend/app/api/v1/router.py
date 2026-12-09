@@ -8,6 +8,13 @@ from app.api.v1.endpoints import (
     resumes,
 )
 
+from app.api.v1.endpoints import (
+    recommendations,
+    saved_jobs,
+    notifications,
+    tasks,
+)
+
 
 api_router = APIRouter()
 
@@ -37,4 +44,28 @@ api_router.include_router(
     matches.router,
     prefix="/matches",
     tags=["Job Matching"],
+)
+
+api_router.include_router(
+    recommendations.router,
+    prefix="/recommendations",
+    tags=["Recommendations"],
+)
+
+api_router.include_router(
+    saved_jobs.router,
+    prefix="/saved-jobs",
+    tags=["Saved Jobs"],
+)
+
+api_router.include_router(
+    notifications.router,
+    prefix="/notifications",
+    tags=["Notifications"],
+)
+
+api_router.include_router(
+    tasks.router,
+    prefix="/tasks",
+    tags=["Background Tasks"],
 )
