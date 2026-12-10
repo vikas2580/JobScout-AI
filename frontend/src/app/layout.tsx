@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { SavedJobsProvider } from "@/context/SavedJobsContext";
 import "./globals.css";
+import { AuthProvider } from "@/context/AuthContext";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -28,7 +29,9 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
-        <SavedJobsProvider>{children}</SavedJobsProvider>
+        <AuthProvider>
+          <SavedJobsProvider>{children}</SavedJobsProvider>
+        </AuthProvider>
       </body>
     </html>
   );

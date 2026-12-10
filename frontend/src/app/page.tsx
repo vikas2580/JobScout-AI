@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useAuth } from "@/context/AuthContext";
+import AuthGuard from "@/components/AuthGuard";
 import {
   BriefcaseBusiness,
   FileText,
@@ -23,8 +25,10 @@ import { useSavedJobs } from "@/context/SavedJobsContext";
 
 export default function Dashboard() {
   const { savedIds } = useSavedJobs();
-  const [name, setName] = useState("Vikas");
+  const { user } = useAuth();
+  const name = user?.full_name?.trim().split(/\s+/)[0] || "there";
   const [today, setToday] = useState("");
+
 
   useEffect(() => {
     setToday(
@@ -35,18 +39,6 @@ export default function Dashboard() {
         year: "numeric",
       })
     );
-
-    try {
-      const stored = localStorage.getItem("jobscout-profile");
-      if (stored) {
-        const profile = JSON.parse(stored);
-        if (typeof profile.name === "string" && profile.name.trim()) {
-          setName(profile.name.trim().split(" ")[0]);
-        }
-      }
-    } catch {
-      console.error("Could not load profile name.");
-    }
   }, []);
 
   const stats = [
