@@ -27,3 +27,6 @@ class NotificationResponse(BaseModel):
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
+    email_status: str
+    sms_status: str
+    delivery_error: str | None

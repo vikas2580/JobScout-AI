@@ -11,5 +11,5 @@ __all__ = [
     "Job",
     "JobMatch"
     "SavedJob",
-    "Notification"
+    "Notification",
 ]

@@ -14,8 +14,32 @@ class Settings(BaseSettings):
 
     DATABASE_URL: str
 
-    # Comma-separated Greenhouse board tokens
+    
     GREENHOUSE_BOARD_TOKENS: str = ""
+    TWILIO_ACCOUNT_SID: str = ""
+    TWILIO_AUTH_TOKEN: str = ""
+    TWILIO_FROM_NUMBER: str = ""
+    SEMANTIC_MATCHING_ENABLED: bool = True
+    SEMANTIC_MODEL_NAME: str = "sentence-transformers/all-MiniLM-L6-v2"
+
+
+    SMTP_HOST: str = ""
+    SMTP_PORT: int = 587
+    SMTP_USERNAME: str = ""
+    SMTP_PASSWORD: str = ""
+    SMTP_FROM_EMAIL: str = ""
+    SMTP_USE_TLS: bool = True
+
+
+
+
+
+    LEVER_SITE_SLUGS: str = ""
+
+
+    REDIS_URL: str = "redis://localhost:6379/0"
+    RATE_LIMIT_REQUESTS: int = 120
+    RATE_LIMIT_WINDOW_SECONDS: int = 60
 
     model_config = SettingsConfigDict(
         env_file=".env",
@@ -25,3 +49,4 @@ class Settings(BaseSettings):
 
 
 settings = Settings()
+

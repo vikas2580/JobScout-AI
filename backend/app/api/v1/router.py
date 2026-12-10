@@ -13,6 +13,7 @@ from app.api.v1.endpoints import (
     saved_jobs,
     notifications,
     tasks,
+    semantic_matches,
 )
 
 
@@ -68,4 +69,10 @@ api_router.include_router(
     tasks.router,
     prefix="/tasks",
     tags=["Background Tasks"],
+)
+
+api_router.include_router(
+    semantic_matches.router,
+    prefix="/semantic-matches",
+    tags=["Semantic AI Matching"],
 )

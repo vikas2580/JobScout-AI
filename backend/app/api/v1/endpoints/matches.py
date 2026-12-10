@@ -18,6 +18,10 @@ from app.services.job_matching_service import (
     generate_job_matches,
 )
 
+from app.services.notification_dispatch_service import (
+    dispatch_notification,
+)
+
 
 router = APIRouter()
 
@@ -65,6 +69,7 @@ def serialize_matches(
     return results
 
 
+
 @router.post(
     "/generate",
     response_model=list[JobMatchResponse],
@@ -75,11 +80,55 @@ def generate_matches(
     current_user: User = Depends(get_current_user),
 ):
     try:
+        # Remember jobs that already had matches.
+        existing_job_ids = set(
+            db.scalars(
+                select(JobMatch.job_id).where(
+                    JobMatch.user_id == current_user.id,
+                    JobMatch.resume_id == payload.resume_id,
+                )
+            ).all()
+        )
+
         matches = generate_job_matches(
             db=db,
             user_id=current_user.id,
             resume_id=payload.resume_id,
         )
+
+        # Notify only for newly discovered jobs with a useful score.
+        new_matches = [
+            match
+            for match in matches
+            if (
+                match.job_id not in existing_job_ids
+                and match.match_score >= 60
+            )
+        ]
+
+        # Send notifications for at most 5 top new matches.
+        for match in new_matches[:5]:
+            job = match.job
+
+            dispatch_notification(
+                db=db,
+                user_id=current_user.id,
+                title=f"New job match: {job.title}",
+                message=(
+                    f"Your resume matches {job.title} at "
+                    f"{job.company} with a score of "
+                    f"{match.match_score:.1f}%. "
+                    f"Apply here: {job.apply_url}"
+                ),
+                data={
+                    "type": "job_match",
+                    "job_id": str(job.id),
+                    "resume_id": str(match.resume_id),
+                    "match_score": match.match_score,
+                    "company": job.company,
+                    "apply_url": job.apply_url,
+                },
+            )
 
         return serialize_matches(db, matches)
 
