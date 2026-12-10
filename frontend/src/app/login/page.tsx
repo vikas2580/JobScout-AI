@@ -4,6 +4,9 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import axios from "axios";
+import api, { TOKEN_KEY } from "@/lib/api";
+import { useAuth } from "@/context/AuthContext";
 import {
   BrainCircuit,
   Mail,
@@ -22,18 +25,70 @@ export default function LoginPage() {
   const [remember, setRemember] = useState(true);
   const [message, setMessage] = useState("");
   const router = useRouter();
+  const [isLoading, setIsLoading] = useState(false);
+  const { refreshUser } = useAuth();
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    setMessage("");
 
-    if (!email || !password) {
+    if (!email.trim() || !password) {
       setMessage("Please enter email and password.");
       return;
     }
 
-    
-    router.push("/");
+    setIsLoading(true);
+
+    try {
+      const response = await api.post("/auth/login", {
+        email: email.trim(),
+        password,
+      });
+
+      const token = response.data.access_token;
+
+      if (!token) {
+        throw new Error("Authentication token was not returned.");
+      }
+
+      // Clear any previous session.
+      localStorage.removeItem(TOKEN_KEY);
+      sessionStorage.removeItem(TOKEN_KEY);
+
+      // Respect the Remember Me selection.
+      if (remember) {
+        localStorage.setItem(TOKEN_KEY, token);
+      } else {
+        sessionStorage.setItem(TOKEN_KEY, token);
+      }
+
+      
+      await refreshUser();
+
+      router.push("/");
+    } catch (error: unknown) {
+      localStorage.removeItem(TOKEN_KEY);
+      sessionStorage.removeItem(TOKEN_KEY);
+
+      if (axios.isAxiosError(error)) {
+        const detail: unknown = error.response?.data?.detail;
+
+        setMessage(
+          typeof detail === "string"
+            ? detail
+            : "Login failed. Please check your credentials."
+        );
+      } else if (error instanceof Error) {
+        setMessage(error.message);
+      } else {
+        setMessage("Unable to connect to the server.");
+      }
+    } finally {
+      setIsLoading(false);
+    }
   }
+
 
   return (
     <main className="min-h-screen bg-white lg:grid lg:grid-cols-2">
@@ -166,9 +221,11 @@ export default function LoginPage() {
 
             <button
               type="submit"
-              className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-blue-600 text-sm font-semibold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-700"
+              disabled={isLoading}
+              className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-blue-600 text-sm font-semibold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              Sign in <ArrowRight size={18} />
+              {isLoading ? "Signing in..." : "Sign in"}
+              {!isLoading && <ArrowRight size={18} />}
             </button>
           </form>
 

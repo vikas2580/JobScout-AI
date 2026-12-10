@@ -4,6 +4,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import axios from "axios";
+import api from "@/lib/api";
 import {
   BrainCircuit,
   User,
@@ -25,9 +27,13 @@ export default function RegisterPage() {
   const [accepted, setAccepted] = useState(false);
   const [message, setMessage] = useState("");
   const router = useRouter();
+  const [isLoading, setIsLoading] = useState(false);
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  
+  
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    setMessage("");
 
     if (password !== confirmPassword) {
       setMessage("Passwords do not match.");
@@ -39,8 +45,38 @@ export default function RegisterPage() {
       return;
     }
 
-    router.push("/login");
+    setIsLoading(true);
+
+    try {
+      await api.post("/auth/register", {
+        full_name: fullName.trim(),
+        email: email.trim(),
+        password,
+      });
+
+      setMessage("Account created successfully! Please sign in.");
+      setFullName("");
+      setEmail("");
+      setPassword("");
+      setConfirmPassword("");
+      setAccepted(false);
+    } catch (error: unknown) {
+      if (axios.isAxiosError(error)) {
+        const detail: unknown = error.response?.data?.detail;
+
+        setMessage(
+          typeof detail === "string"
+            ? detail
+            : "Registration failed. Please check your details and try again."
+        );
+      } else {
+        setMessage("Unable to connect to the server. Please try again.");
+      }
+    } finally {
+      setIsLoading(false);
+    }
   }
+
 
   return (
     <main className="min-h-screen bg-white lg:grid lg:grid-cols-2">
@@ -211,9 +247,11 @@ export default function RegisterPage() {
 
             <button
               type="submit"
-              className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-blue-600 text-sm font-semibold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-700"
+              disabled={isLoading}
+              className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-blue-600 text-sm font-semibold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              Create account <ArrowRight size={18} />
+              {isLoading ? "Creating account..." : "Create account"}
+              {!isLoading && <ArrowRight size={18} />}
             </button>
           </form>
 
